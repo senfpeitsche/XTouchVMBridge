@@ -2,6 +2,15 @@
 
 # Changelog
 
+## [1.1.0] - 2026-12-21
+
+### Home Assistant
+- **Neu**: Konfigurationsdialog fuer Home Assistant (URL, Zugriffstoken, Verbindungstest) im X-Touch Panel.
+- **Neu**: Master-Button-Aktion `HomeAssistantToggle` schaltet An/Aus-Entitaeten, die LED folgt dem Zustand.
+- **Neu**: Master-Button-Aktion `HomeAssistantDim` schaltet eine Lampe ein/aus und regelt nach dem Einschalten ihre Helligkeit ueber den Main-Fader. Nach 2 Sekunden ohne Aenderung regelt er wieder die Lautstaerke.
+- **Neu**: Entitaeten-Suche im Mapping-Editor.
+- **Hinweis**: Aeltere Versionen koennen eine `config.json` mit diesen Aktionstypen nicht lesen und ersetzen sie durch die Standardkonfiguration. Vor einem Downgrade `config.json` sichern.
+
 ## [Unreleased] - 2026-02-21
 
 ### Lokalisierung / UI-Sprache

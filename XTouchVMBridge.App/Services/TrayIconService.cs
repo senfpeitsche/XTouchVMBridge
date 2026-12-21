@@ -26,6 +26,7 @@ public class TrayIconService : IDisposable
     private readonly VoicemeeterBridge _bridge;
     private readonly MasterButtonActionService _masterButtonActionService;
     private readonly MqttClientService _mqttClientService;
+    private readonly HomeAssistantClient _homeAssistantClient;
     private TaskbarIcon? _trayIcon;
     private LogWindow? _logWindow;
     private MidiDebugWindow? _midiDebugWindow;
@@ -40,7 +41,8 @@ public class TrayIconService : IDisposable
         IConfigurationService configService,
         VoicemeeterBridge bridge,
         MasterButtonActionService masterButtonActionService,
-        MqttClientService mqttClientService)
+        MqttClientService mqttClientService,
+        HomeAssistantClient homeAssistantClient)
     {
         _logger = logger;
         _vm = vm;
@@ -50,6 +52,7 @@ public class TrayIconService : IDisposable
         _bridge = bridge;
         _masterButtonActionService = masterButtonActionService;
         _mqttClientService = mqttClientService;
+        _homeAssistantClient = homeAssistantClient;
     }
 
     public MidiDebugWindow? ActiveDebugWindow => _midiDebugWindow is { IsVisible: true }
@@ -309,7 +312,8 @@ public class TrayIconService : IDisposable
                 _bridge,
                 _vm,
                 _masterButtonActionService,
-                _mqttClientService);
+                _mqttClientService,
+                _homeAssistantClient);
             _xtouchPanelWindow.Closed += (_, _) => _xtouchPanelWindow = null;
             _xtouchPanelWindow.Show();
 

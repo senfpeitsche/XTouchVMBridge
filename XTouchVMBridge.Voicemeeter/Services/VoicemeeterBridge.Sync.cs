@@ -170,7 +170,7 @@ public partial class VoicemeeterBridge
             db = _vm.GetParameter($"{prefix}.Gain");
         }
 
-        if (!anyFaderActive)
+        if (!anyFaderActive && _mainFaderOverride == null)
         {
             _xtouch.SetFaderDb(8, db);
         }

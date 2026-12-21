@@ -29,7 +29,7 @@ dotnet run --project XTouchVMBridge.App
 ```bash
 dotnet test XTouchVMBridge.Tests
 ```
-Currently 107 tests: Hardware controls, EncoderFunction/CycleLogic, MackieProtocol, MidiMessageDecoder, XTouchChannel model, recorder naming, mute LED policy, and config migration.
+Currently 125 tests: Hardware controls, EncoderFunction/CycleLogic, MackieProtocol, MidiMessageDecoder, XTouchChannel model, recorder naming, mute LED policy, config migration, Home Assistant entities, and main fader override.
 
 ## Installer (MSI)
 
@@ -147,6 +147,7 @@ The first time it is started, `config.json` is created. The name, type and color
 ## Security Note (Current Scope)
 
 - MQTT credentials are currently stored in plain text in `config.json`.
+- The Home Assistant access token is also stored in plain text in `config.json`.
 - `allowUntrustedCertificates` can be enabled for local/trusted networks, but is insecure for untrusted environments.
 - For the current intended usage (trusted local setup), this is accepted for `v1.0`.
 
@@ -189,6 +190,7 @@ The first time it is started, `config.json` is created. The name, type and color
   - Channel button mapping: VM parameters or MQTT publish
   - MQTT LED control for channel buttons and master buttons (only for action type `MQTT Publish`)
   - Mapping editor: `Test Publish` and `Test LED`
+- **Home Assistant**: Toggle entities with master buttons, dim lights with the main fader, with entity search in the editor
 - **Master Button Actions**: F1-F8 and other master buttons can be configured for:
   - Start Windows programs (with arguments)
     Optional: keep LED on while the configured program is running
@@ -319,6 +321,8 @@ Mapping editor with the following action types:
 | **MQTT Publish** | Send MQTT message on press/release | Topic, Payload Press/Release, QoS, Retain |
 | **Select MQTT device** | Select active MQTT target device | DeviceId, CommandTopic |
 | **MQTT Transport** | Send transport command to active target device | Command, Payload Override (optional), QoS, Retain |
+| **Home Assistant: Toggle** | Toggle an on/off entity | Entity ID |
+| **Home Assistant: Dim light** | Light on/off, after switching on the main fader temporarily controls the brightness | Entity ID |
 
 Supported modifiers: `Ctrl`, `Alt`, `Shift`, `Win`. Supported special keys: `F1`-`F24`,
 `Enter`, `Escape`, `Tab`, `Space`, `Delete`, `Home`, `End`, `PageUp`, `PageDown`, arrow keys,
@@ -345,6 +349,39 @@ In the `config.json` under `masterButtonActions` (Key = MIDI note number):
 ```
 Note numbers for function buttons: F1=54, F2=55, ..., F8=61.
 Transport buttons: REW=91, FF=92, STOP=93, PLAY=94, REC=95.
+
+### Home Assistant
+
+Setup:
+
+1. In Home Assistant, create a long-lived access token under Profile > Security.
+2. Click `Home Assistant` at the top of the X-Touch Panel, enter URL and token, then `Test` and `Save`.
+3. Click a master button in the panel, choose the action type, search and click the entity, then `Save`.
+
+Action types:
+
+- **Home Assistant: Toggle**: Toggles an on/off entity. The search lists `light`, `switch`, `input_boolean`,
+  `fan`, `automation`, `group`, `humidifier`, `siren` and `remote`.
+- **Home Assistant: Dim light (main fader)**: The first press turns the light on and hands it the main fader.
+  Another press turns it off, also after the dim mode has ended.
+  The search lists dimmable lights only.
+  - The button LED blinks and the fader moves to the current brightness. The lowest position turns the light off.
+  - After 2 seconds without a change, the fader moves back and controls the volume again.
+  - The mode stays active while the fader is touched. This prevents volume jumps.
+
+The button LED shows the entity state. External changes appear after about 5 seconds at the latest.
+`ledFeedback` does not apply to these action types.
+
+```json
+"homeAssistant": {
+  "url": "http://homeassistant.local:8123",
+  "accessToken": "<token>"
+},
+"masterButtonActions": {
+  "54": { "actionType": "HomeAssistantToggle", "homeAssistantEntityId": "switch.kaffeemaschine" },
+  "55": { "actionType": "HomeAssistantDim", "homeAssistantEntityId": "light.wohnzimmer" }
+}
+```
 
 ### MQTT Device Select + Transport (without Home Assistant)
 

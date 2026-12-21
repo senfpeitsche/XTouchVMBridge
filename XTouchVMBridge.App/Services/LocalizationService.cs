@@ -54,6 +54,18 @@ public static class LocalizationService
         ["X-Touch — Live Panel"] = "X-Touch — Live Panel",
         ["Klick: Channel Views bearbeiten\nWechsel über Fader Bank ◄ ►"] = "Click: edit channel views\nSwitch via Fader Bank ◄ ►",
         ["MQTT Server konfigurieren"] = "Configure MQTT server",
+        ["Home Assistant konfigurieren"] = "Configure Home Assistant",
+        ["Entität:"] = "Entity:",
+        ["Suchen:"] = "Search:",
+        ["Entity-ID, z.B. light.wohnzimmer"] = "Entity ID, e.g. light.living_room",
+        ["Name oder Entity-ID"] = "Name or entity ID",
+        ["Main-Fader regelt die Helligkeit. Nach 2 s ohne Änderung regelt er wieder die Lautstärke."] =
+            "Main fader controls the brightness. After 2 s without a change it controls the volume again.",
+        ["Zugriffstoken:"] = "Access token:",
+        ["Token erstellen: Home Assistant > Profil > Sicherheit > Langlebige Zugriffstoken. Er wird im Klartext in der config.json gespeichert."] =
+            "Create a token: Home Assistant > Profile > Security > Long-lived access tokens. It is stored in plain text in config.json.",
+        ["Testen"] = "Test",
+        ["Abbrechen"] = "Cancel",
         ["Test LED"] = "Test LED",
         ["Speichern"] = "Save",
         ["Entfernen"] = "Remove",

@@ -101,6 +101,10 @@ public partial class App : Application
                     services.AddHostedService(sp => sp.GetRequiredService<MqttClientService>());
                     services.AddSingleton<MqttButtonIntegrationService>();
 
+                    services.AddSingleton<HomeAssistantClient>();
+                    services.AddSingleton<HomeAssistantButtonService>();
+                    services.AddHostedService(sp => sp.GetRequiredService<HomeAssistantButtonService>());
+
                     services.AddSingleton<TrayIconService>();
                 })
                 .Build();

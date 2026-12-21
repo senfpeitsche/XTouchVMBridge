@@ -17,7 +17,10 @@ public partial class VoicemeeterBridge
         if (e.Channel == 8)
         {
             if (!_xtouch.IsMainFaderTouched) return;
-            HandleMainFader(e);
+            if (_mainFaderOverride is { } onMoved)
+                onMoved(e.Position);
+            else
+                HandleMainFader(e);
             return;
         }
 
@@ -237,6 +240,8 @@ public partial class VoicemeeterBridge
 
     private void OnFaderTouched(object? sender, FaderTouchEventArgs e)
     {
+        // No double-touch 0 dB and no motor reset while the main fader controls something else.
+        if (e.Channel == 8 && _mainFaderOverride != null) return;
 
         if (e.IsTouched)
         {
@@ -298,25 +303,7 @@ public partial class VoicemeeterBridge
             }
             else if (e.Channel == 8)
             {
-                var currentView = ChannelViews[_currentViewIndex];
-                if (currentView.MainFaderChannel.HasValue)
-                {
-                    int vmCh = currentView.MainFaderChannel.Value;
-                    var mapping = GetMapping(vmCh);
-
-                    double currentDb;
-                    if (mapping?.Fader != null)
-                    {
-                        currentDb = _vm.GetParameter(mapping.Fader.Parameter);
-                    }
-                    else
-                    {
-                        string prefix = vmCh < 8 ? $"Strip[{vmCh}]" : $"Bus[{vmCh - 8}]";
-                        currentDb = _vm.GetParameter($"{prefix}.Gain");
-                    }
-
-                    _xtouch.SetFaderDb(8, currentDb);
-                }
+                MoveMainFaderToVolume();
             }
 
             if (e.Channel < _displayDbUntil.Length)
@@ -324,6 +311,40 @@ public partial class VoicemeeterBridge
                 _displayDbUntil[e.Channel] = DateTime.UtcNow + TimeSpan.FromSeconds(3);
             }
         }
+    }
+
+    /// <summary>
+    /// Routes main-fader movement to <paramref name="onMoved"/> (raw position) instead of the volume.
+    /// </summary>
+    public void BeginMainFaderOverride(Action<int> onMoved) => _mainFaderOverride = onMoved;
+
+    /// <summary>Gives the main fader back to the volume and moves it to the current value.</summary>
+    public void EndMainFaderOverride()
+    {
+        _mainFaderOverride = null;
+        MoveMainFaderToVolume();
+    }
+
+    private void MoveMainFaderToVolume()
+    {
+        var currentView = ChannelViews[_currentViewIndex];
+        if (!currentView.MainFaderChannel.HasValue) return;
+
+        int vmCh = currentView.MainFaderChannel.Value;
+        var mapping = GetMapping(vmCh);
+
+        double currentDb;
+        if (mapping?.Fader != null)
+        {
+            currentDb = _vm.GetParameter(mapping.Fader.Parameter);
+        }
+        else
+        {
+            string prefix = vmCh < 8 ? $"Strip[{vmCh}]" : $"Bus[{vmCh - 8}]";
+            currentDb = _vm.GetParameter($"{prefix}.Gain");
+        }
+
+        _xtouch.SetFaderDb(8, currentDb);
     }
 
     private void SetFaderTo0dB(int channel)

@@ -2,6 +2,15 @@
 
 # Changelog
 
+## [1.1.0] - 2026-12-21
+
+### Home Assistant
+- **New**: Home Assistant configuration dialog (URL, access token, connection test) in the X-Touch Panel.
+- **New**: Master button action `HomeAssistantToggle` toggles on/off entities, the LED follows the state.
+- **New**: Master button action `HomeAssistantDim` turns a light on/off and, after switching it on, controls its brightness with the main fader. After 2 seconds without a change it controls the volume again.
+- **New**: Entity search in the mapping editor.
+- **Note**: Older versions cannot read a `config.json` with these action types and replace it with the default configuration. Back up `config.json` before a downgrade.
+
 ## [Unreleased] - 2026-02-21
 
 ### Localization / UI language

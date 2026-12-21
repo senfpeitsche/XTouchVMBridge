@@ -28,6 +28,7 @@ public partial class XTouchPanelWindow : Window
     private readonly IVoicemeeterService? _vm;
     private readonly MasterButtonActionService? _masterButtonActionService;
     private readonly MqttClientService? _mqttClientService;
+    private readonly HomeAssistantClient? _homeAssistantClient;
     private readonly DispatcherTimer _refreshTimer;
 
     private readonly Border[] _displayPanels = new Border[8];
@@ -70,12 +71,12 @@ public partial class XTouchPanelWindow : Window
     private readonly Dictionary<(int Channel, XTouchButtonType Type), bool> _manualLedState = new();
     private bool _panelRecorderActive;
 
-    public XTouchPanelWindow() : this(null, null, null, null, null, null, null) { }
+    public XTouchPanelWindow() : this(null, null, null, null, null, null, null, null) { }
 
     public XTouchPanelWindow(IMidiDevice? device, XTouchVMBridgeConfig? config,
         IConfigurationService? configService = null, VoicemeeterBridge? bridge = null,
         IVoicemeeterService? vm = null, MasterButtonActionService? masterButtonActionService = null,
-        MqttClientService? mqttClientService = null)
+        MqttClientService? mqttClientService = null, HomeAssistantClient? homeAssistantClient = null)
     {
         InitializeComponent();
         Icon = AppIconFactory.CreateWindowIcon();
@@ -86,6 +87,7 @@ public partial class XTouchPanelWindow : Window
         _vm = vm;
         _masterButtonActionService = masterButtonActionService;
         _mqttClientService = mqttClientService;
+        _homeAssistantClient = homeAssistantClient;
 
         BuildChannelStrips();
         BuildMainFader();

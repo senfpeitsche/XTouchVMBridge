@@ -52,6 +52,9 @@ services.AddHostedService<SegmentDisplayService>();      // 7-Segment-Display (U
 services.AddSingleton<MqttClientService>();              // MQTT Client (connect/publish/subscribe)
 services.AddHostedService(sp => sp.GetRequiredService<MqttClientService>());
 services.AddSingleton<MqttButtonIntegrationService>();   // MQTT <-> Button Mapping/LEDs
+services.AddSingleton<HomeAssistantClient>();            // Home Assistant REST API
+services.AddSingleton<HomeAssistantButtonService>();     // Toggle, dim mode, LED sync
+services.AddHostedService(sp => sp.GetRequiredService<HomeAssistantButtonService>());
 services.AddSingleton<TrayIconService>();
 ```
 To use another MIDI device: implement a class that implements `IMidiDevice`,
@@ -569,6 +572,15 @@ Current MQTT related action types:
 - `MqttPublish` (Press/Release Publish + optional LED via MQTT)
 - `SelectMqttDevice` (select active target device, selector LED shows status)
 - `MqttTransport` (send transport command to currently selected target device)
+
+Home Assistant action types (`HomeAssistantButtonService`):
+- `HomeAssistantToggle` (toggle an entity, LED follows the state by polling every 5 s)
+- `HomeAssistantDim` (light on/off, after switching on the main fader controls the brightness)
+
+For the dim mode, `VoicemeeterBridge.BeginMainFaderOverride` redirects the fader movement. During that time the bridge
+writes neither the volume nor the motor position of the main fader. `EndMainFaderOverride` restores the volume position.
+The mode never ends while the fader is touched, because the volume would jump. The light receives only the latest value,
+at most every 100 ms.
 
 ### MQTT Device Select -> Transport (Sequence)
 ```mermaid

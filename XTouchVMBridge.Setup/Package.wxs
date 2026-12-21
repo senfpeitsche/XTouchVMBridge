@@ -3,7 +3,7 @@
   <Package
       Name="XTouchVMBridge"
       Manufacturer="XTouchVMBridge"
-      Version="1.0.0"
+      Version="1.1.0"
       UpgradeCode="B9F8F1D8-6D0E-4C15-B4EC-61BEBC23F77C"
       InstallerVersion="500"
       Scope="perMachine"

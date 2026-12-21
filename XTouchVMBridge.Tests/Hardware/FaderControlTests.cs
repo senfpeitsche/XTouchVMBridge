@@ -51,4 +51,14 @@ public class FaderControlTests
 
         Assert.InRange(fader.PositionDb, db - 1.0, db + 1.0);
     }
+
+    [Theory]
+    [InlineData(0, FaderControl.MinPosition)]
+    [InlineData(50, -2)]
+    [InlineData(100, FaderControl.MaxPosition)]
+    public void Percent_RoundTripsThroughPosition(int percent, int position)
+    {
+        Assert.Equal(position, FaderControl.PercentToPosition(percent));
+        Assert.Equal(percent, FaderControl.PositionToPercent(position));
+    }
 }

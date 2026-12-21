@@ -53,6 +53,9 @@ services.AddHostedService<SegmentDisplayService>();      // 7-Segment-Display (U
 services.AddSingleton<MqttClientService>();              // MQTT Client (connect/publish/subscribe)
 services.AddHostedService(sp => sp.GetRequiredService<MqttClientService>());
 services.AddSingleton<MqttButtonIntegrationService>();   // MQTT <-> Button Mapping/LEDs
+services.AddSingleton<HomeAssistantClient>();            // Home Assistant REST API
+services.AddSingleton<HomeAssistantButtonService>();     // Schalten, Dimm-Modus, LED-Abgleich
+services.AddHostedService(sp => sp.GetRequiredService<HomeAssistantButtonService>());
 services.AddSingleton<TrayIconService>();
 ```
 
@@ -614,6 +617,15 @@ Aktuelle MQTT-bezogene Aktionstypen:
 - `MqttPublish` (Press/Release Publish + optional LED per MQTT)
 - `SelectMqttDevice` (aktives Zielgerät wählen, Selector-LED zeigt Status)
 - `MqttTransport` (Transport-Command an aktuell gewähltes Zielgerät senden)
+
+Home-Assistant-Aktionstypen (`HomeAssistantButtonService`):
+- `HomeAssistantToggle` (Entität umschalten, LED folgt dem Zustand per Abfrage alle 5 s)
+- `HomeAssistantDim` (Lampe ein/aus, nach dem Einschalten regelt der Main-Fader die Helligkeit)
+
+Für den Dimm-Modus leitet `VoicemeeterBridge.BeginMainFaderOverride` die Fader-Bewegung um. In dieser Zeit schreibt
+die Bridge weder Lautstärke noch Motorposition des Main-Faders. `EndMainFaderOverride` stellt die Lautstärke-Position
+wieder her. Der Modus endet nie bei berührtem Fader, sonst würde die Lautstärke springen. An die Lampe geht höchstens
+alle 100 ms der jeweils letzte Wert.
 
 ### MQTT Device Select -> Transport (Sequenz)
 

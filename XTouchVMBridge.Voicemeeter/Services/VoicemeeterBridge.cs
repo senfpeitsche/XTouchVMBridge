@@ -71,6 +71,8 @@ public partial class VoicemeeterBridge : BackgroundService
     private readonly DateTime[] _displayEncoderUntil = new DateTime[8];
     private bool _isRecorderActive;
 
+    private volatile Action<int>? _mainFaderOverride;
+
     public bool IsRecorderActive => _isRecorderActive;
 
     public VoicemeeterBridge(

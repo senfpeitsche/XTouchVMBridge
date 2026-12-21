@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace XTouchVMBridge.Core.Models;
 
 public enum LedFeedbackMode
@@ -38,7 +40,9 @@ public enum MasterButtonActionType
     TriggerMacroButton,
     MqttPublish,
     SelectMqttDevice,
-    MqttTransport
+    MqttTransport,
+    HomeAssistantToggle,
+    HomeAssistantDim
 }
 
 public class MasterButtonActionConfig
@@ -75,6 +79,12 @@ public class MasterButtonActionConfig
     public string? MqttLedPayloadOff { get; set; }
     public string? MqttLedPayloadBlink { get; set; }
     public string? MqttLedPayloadToggle { get; set; }
+
+    public string? HomeAssistantEntityId { get; set; }
+
+    [JsonIgnore]
+    public bool IsHomeAssistantAction =>
+        ActionType is MasterButtonActionType.HomeAssistantToggle or MasterButtonActionType.HomeAssistantDim;
 
     public LedFeedbackMode LedFeedback { get; set; } = LedFeedbackMode.Blink;
 }

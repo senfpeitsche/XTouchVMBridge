@@ -317,6 +317,8 @@ public partial class XTouchPanelWindow
             MasterMqttQosCombo.ItemsSource = new[] { "0", "1", "2" };
             MasterActionTypeCombo.Items.Add(new ComboBoxItem { Content = LocalizationService.T("MQTT Geraet auswaehlen", "Select MQTT device"), Tag = MasterButtonActionType.SelectMqttDevice });
             MasterActionTypeCombo.Items.Add(new ComboBoxItem { Content = "MQTT Transport", Tag = MasterButtonActionType.MqttTransport });
+            MasterActionTypeCombo.Items.Add(new ComboBoxItem { Content = LocalizationService.T("Home Assistant: Schalten", "Home Assistant: Toggle"), Tag = MasterButtonActionType.HomeAssistantToggle });
+            MasterActionTypeCombo.Items.Add(new ComboBoxItem { Content = LocalizationService.T("Home Assistant: Licht dimmen (Main-Fader)", "Home Assistant: Dim light (main fader)"), Tag = MasterButtonActionType.HomeAssistantDim });
             MasterMqttTransportQosCombo.ItemsSource = new[] { "0", "1", "2" };
             MasterMqttTransportCommandCombo.ItemsSource = new[] { "play_pause", "play", "pause", "stop", "next", "prev" };
 
@@ -362,6 +364,9 @@ public partial class XTouchPanelWindow
             MasterMqttTransportQosCombo.SelectedItem = actionConfig?.MqttQos.ToString() ?? "0";
             MasterMqttTransportRetainBox.IsChecked = actionConfig?.MqttRetain == true;
 
+            MasterHaEntityBox.Text = actionConfig?.HomeAssistantEntityId ?? "";
+            MasterHaSearchBox.Text = "";
+
             MasterVmLedSourceCombo.Items.Clear();
             MasterVmLedSourceCombo.Items.Add(new ComboBoxItem { Content = LocalizationService.T("Manuell (LED-Feedback)", "Manual (LED feedback)"), Tag = MasterVmLedSource.ManualFeedback });
             MasterVmLedSourceCombo.Items.Add(new ComboBoxItem { Content = LocalizationService.T("Aus Voicemeeter-Status", "From Voicemeeter state"), Tag = MasterVmLedSource.VoicemeeterState });
@@ -405,6 +410,12 @@ public partial class XTouchPanelWindow
         MasterMqttPanel.Visibility = type == MasterButtonActionType.MqttPublish ? Visibility.Visible : Visibility.Collapsed;
         MasterMqttDeviceSelectPanel.Visibility = type == MasterButtonActionType.SelectMqttDevice ? Visibility.Visible : Visibility.Collapsed;
         MasterMqttTransportPanel.Visibility = type == MasterButtonActionType.MqttTransport ? Visibility.Visible : Visibility.Collapsed;
+
+        bool isHomeAssistant = type is MasterButtonActionType.HomeAssistantToggle or MasterButtonActionType.HomeAssistantDim;
+        MasterHaPanel.Visibility = isHomeAssistant ? Visibility.Visible : Visibility.Collapsed;
+        MasterHaDimHint.Visibility = type == MasterButtonActionType.HomeAssistantDim ? Visibility.Visible : Visibility.Collapsed;
+        if (isHomeAssistant)
+            _ = LoadHomeAssistantEntitiesAsync();
 
         RefreshMasterLedFeedbackPanelVisibility(type);
     }
@@ -464,6 +475,8 @@ public partial class XTouchPanelWindow
         var selectedType = MasterButtonActionType.None;
         if (MasterActionTypeCombo.SelectedItem is ComboBoxItem item && item.Tag is MasterButtonActionType type)
             selectedType = type;
+
+        TurnOffHomeAssistantLed(_selectedMasterButtonNote);
 
         if (selectedType == MasterButtonActionType.None)
         {
@@ -525,6 +538,9 @@ public partial class XTouchPanelWindow
                 MqttLedPayloadOff = selectedType == MasterButtonActionType.MqttPublish ? MasterMqttLedOffPayloadBox.Text : null,
                 MqttLedPayloadBlink = selectedType == MasterButtonActionType.MqttPublish ? MasterMqttLedBlinkPayloadBox.Text : null,
                 MqttLedPayloadToggle = selectedType == MasterButtonActionType.MqttPublish ? MasterMqttLedTogglePayloadBox.Text : null,
+                HomeAssistantEntityId = selectedType is MasterButtonActionType.HomeAssistantToggle or MasterButtonActionType.HomeAssistantDim
+                    ? MasterHaEntityBox.Text.Trim()
+                    : null,
                 LedFeedback = ledMode
             };
         }
@@ -536,6 +552,7 @@ public partial class XTouchPanelWindow
     {
         if (_config == null || _configService == null || _selectedMasterButtonNote < 0) return;
 
+        TurnOffHomeAssistantLed(_selectedMasterButtonNote);
         _config.MasterButtonActions.Remove(_selectedMasterButtonNote);
 
         _suppressMappingEvents = true;
@@ -564,6 +581,8 @@ public partial class XTouchPanelWindow
         MasterMqttTransportPayloadBox.Text = "";
         MasterMqttTransportQosCombo.SelectedItem = "0";
         MasterMqttTransportRetainBox.IsChecked = false;
+        MasterHaEntityBox.Text = "";
+        MasterHaSearchBox.Text = "";
         if (MasterVmLedSourceCombo.Items.Count > 0)
             MasterVmLedSourceCombo.SelectedIndex = 0;
         if (MasterLedFeedbackCombo.Items.Count > 0)
@@ -773,6 +792,8 @@ public partial class XTouchPanelWindow
                                  GetSelectedMasterVmLedSource() == MasterVmLedSource.VoicemeeterState;
         bool show = type != MasterButtonActionType.None &&
                     type != MasterButtonActionType.SelectMqttDevice &&
+                    type != MasterButtonActionType.HomeAssistantToggle &&
+                    type != MasterButtonActionType.HomeAssistantDim &&
                     !hideForVmStateLed;
         MasterLedFeedbackPanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
     }

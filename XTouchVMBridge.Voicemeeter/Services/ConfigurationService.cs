@@ -308,6 +308,8 @@ public class ConfigurationService : IConfigurationService
 
         config.Mqtt ??= new MqttConfig();
         config.Mqtt.Normalize();
+        config.HomeAssistant ??= new HomeAssistantConfig();
+        config.HomeAssistant.Normalize();
         config.UiLanguage = NormalizeUiLanguage(config.UiLanguage);
 
         foreach (var (key, channel) in config.Channels)
@@ -436,6 +438,7 @@ public class ConfigurationService : IConfigurationService
             if (!Enum.IsDefined(typeof(MasterVmLedSource), action.VmLedSource))
                 action.VmLedSource = MasterVmLedSource.ManualFeedback;
             action.MqttQos = Math.Clamp(action.MqttQos, 0, 2);
+            action.HomeAssistantEntityId = action.HomeAssistantEntityId?.Trim();
             action.MqttTopic = action.MqttTopic?.Trim();
             action.MqttPayloadPressed ??= string.Empty;
             action.MqttPayloadReleased ??= string.Empty;

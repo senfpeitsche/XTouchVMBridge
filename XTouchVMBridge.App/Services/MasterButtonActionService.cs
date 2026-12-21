@@ -20,6 +20,7 @@ public class MasterButtonActionService : IDisposable
     private readonly VoicemeeterBridge _bridge;
     private readonly XTouchVMBridgeConfig _config;
     private readonly MqttClientService _mqttClientService;
+    private readonly HomeAssistantButtonService _homeAssistant;
     private readonly InputSimulator _inputSimulator;
     private readonly Dictionary<int, bool> _toggleLedStates = new();
     private readonly Dictionary<int, int> _runningLaunchProgramCounts = new();
@@ -37,7 +38,8 @@ public class MasterButtonActionService : IDisposable
         IVoicemeeterService vm,
         VoicemeeterBridge bridge,
         XTouchVMBridgeConfig config,
-        MqttClientService mqttClientService)
+        MqttClientService mqttClientService,
+        HomeAssistantButtonService homeAssistant)
     {
         _logger = logger;
         _midiDevice = midiDevice;
@@ -45,6 +47,7 @@ public class MasterButtonActionService : IDisposable
         _bridge = bridge;
         _config = config;
         _mqttClientService = mqttClientService;
+        _homeAssistant = homeAssistant;
         _inputSimulator = new InputSimulator();
 
         _midiDevice.MasterButtonChanged += OnMasterButtonChanged;
@@ -198,6 +201,10 @@ public class MasterButtonActionService : IDisposable
                 case MasterButtonActionType.MqttTransport:
                     ExecuteMqttTransport(actionConfig);
                     break;
+                case MasterButtonActionType.HomeAssistantToggle:
+                case MasterButtonActionType.HomeAssistantDim:
+                    ExecuteHomeAssistant(noteNumber, actionConfig);
+                    break;
             }
 
             bool vmLedFromVoicemeeter = actionConfig.ActionType == MasterButtonActionType.VmParameter &&
@@ -205,6 +212,7 @@ public class MasterButtonActionService : IDisposable
             bool launchProgramKeepsLedOn = actionConfig.ActionType == MasterButtonActionType.LaunchProgram &&
                                            actionConfig.KeepLedOnWhileProgramRuns;
             if (actionConfig.ActionType != MasterButtonActionType.SelectMqttDevice &&
+                !actionConfig.IsHomeAssistantAction &&
                 !vmLedFromVoicemeeter &&
                 !launchProgramKeepsLedOn)
             {
@@ -589,6 +597,19 @@ public class MasterButtonActionService : IDisposable
             payload,
             config.MqttQos,
             config.MqttRetain);
+    }
+
+    private void ExecuteHomeAssistant(int noteNumber, MasterButtonActionConfig config)
+    {
+        if (string.IsNullOrWhiteSpace(config.HomeAssistantEntityId))
+        {
+            _logger.LogWarning("Home Assistant: Keine Entität für Note {Note} konfiguriert.", noteNumber);
+            return;
+        }
+
+        _ = config.ActionType == MasterButtonActionType.HomeAssistantDim
+            ? _homeAssistant.ToggleDimmableLightAsync(noteNumber, config.HomeAssistantEntityId)
+            : _homeAssistant.ToggleAsync(noteNumber, config.HomeAssistantEntityId);
     }
 
     private void UpdateMqttSelectorLeds()

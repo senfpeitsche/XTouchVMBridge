@@ -274,6 +274,11 @@
                     ToolTip="MQTT Server konfigurieren"
                     FontFamily="Consolas" FontSize="12" MinWidth="80"
                     Foreground="#DDD" Background="#2D2D30" Margin="8,0,0,0"/>
+            <Button x:Name="HomeAssistantConfigButton" Content="Home Assistant" Style="{StaticResource MasterButton}"
+                    Padding="10,4" Click="OnOpenHomeAssistantConfig"
+                    ToolTip="Home Assistant konfigurieren"
+                    FontFamily="Consolas" FontSize="12" MinWidth="80"
+                    Foreground="#DDD" Background="#2D2D30" Margin="8,0,0,0"/>
         </StackPanel>
 
         <!-- Hauptbereich: 8 Kanäle + Master Section -->
@@ -768,6 +773,28 @@
                                 <TextBox x:Name="MasterMacroButtonIndexBox" Background="#222" Foreground="#DDD"
                                          FontFamily="Consolas" FontSize="10" BorderBrush="#444" Width="60" HorizontalAlignment="Left"
                                          ToolTip="Index des Voicemeeter Macro-Buttons (0–79)"/>
+                            </StackPanel>
+
+                            <!-- HomeAssistantToggle / HomeAssistantDim -->
+                            <StackPanel x:Name="MasterHaPanel" Visibility="Collapsed" Margin="0,6,0,0">
+                                <TextBlock Text="Entität:" Foreground="#AAA" FontFamily="Consolas" FontSize="10" Margin="0,0,0,2"/>
+                                <TextBox x:Name="MasterHaEntityBox" Background="#222" Foreground="#DDD"
+                                         FontFamily="Consolas" FontSize="10" BorderBrush="#444"
+                                         ToolTip="Entity-ID, z.B. light.wohnzimmer"/>
+                                <TextBlock Text="Suchen:" Foreground="#AAA" FontFamily="Consolas" FontSize="10" Margin="0,4,0,2"/>
+                                <TextBox x:Name="MasterHaSearchBox" Background="#222" Foreground="#DDD"
+                                         FontFamily="Consolas" FontSize="10" BorderBrush="#444"
+                                         TextChanged="OnMasterHaSearchChanged"
+                                         ToolTip="Name oder Entity-ID"/>
+                                <ListBox x:Name="MasterHaEntityList" Height="110" Margin="0,4,0,0"
+                                         Background="#222" Foreground="#DDD" BorderBrush="#444"
+                                         FontFamily="Consolas" FontSize="10"
+                                         SelectionChanged="OnMasterHaEntitySelected"/>
+                                <TextBlock x:Name="MasterHaStatusText" Foreground="#888" FontFamily="Consolas" FontSize="10"
+                                           Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="MasterHaDimHint" Foreground="#888" FontFamily="Consolas" FontSize="10"
+                                           Margin="0,4,0,0" TextWrapping="Wrap"
+                                           Text="Main-Fader regelt die Helligkeit. Nach 2 s ohne Änderung regelt er wieder die Lautstärke."/>
                             </StackPanel>
 
                             <StackPanel x:Name="MasterMqttDeviceSelectPanel" Visibility="Collapsed" Margin="0,6,0,0">

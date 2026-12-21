@@ -26,4 +26,6 @@ public class XTouchVMBridgeConfig
     public int SegmentDisplayCycleButton { get; set; } = 52;
 
     public MqttConfig Mqtt { get; set; } = new();
+
+    public HomeAssistantConfig HomeAssistant { get; set; } = new();
 }

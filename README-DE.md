@@ -33,7 +33,7 @@ dotnet run --project XTouchVMBridge.App
 dotnet test XTouchVMBridge.Tests
 ```
 
-Aktuell 107 Tests: Hardware-Controls, EncoderFunction/CycleLogic, MackieProtocol, MidiMessageDecoder, XTouchChannel-Model sowie Recorder-Dateinamen, Mute-LED-Policy und Config-Migration.
+Aktuell 125 Tests: Hardware-Controls, EncoderFunction/CycleLogic, MackieProtocol, MidiMessageDecoder, XTouchChannel-Model sowie Recorder-Dateinamen, Mute-LED-Policy, Config-Migration, Home-Assistant-Entitäten und Main-Fader-Umschaltung.
 
 ## Installer (MSI)
 
@@ -153,6 +153,7 @@ Beim ersten Start wird `config.json` erzeugt. Darin werden pro Kanal (0-15) Name
 ## Security-Hinweis (aktueller Scope)
 
 - MQTT-Zugangsdaten liegen aktuell im Klartext in der `config.json`.
+- Der Home-Assistant-Zugriffstoken liegt ebenfalls im Klartext in der `config.json`.
 - `allowUntrustedCertificates` kann fuer lokale/vertraute Netze aktiviert werden, ist in unsicheren Umgebungen aber nicht empfohlen.
 - Fuer den vorgesehenen Einsatzzweck (trusted local setup) wird das fuer `v1.0` bewusst akzeptiert.
 
@@ -195,6 +196,7 @@ Beim ersten Start wird `config.json` erzeugt. Darin werden pro Kanal (0-15) Name
   - Channel-Button Mapping: VM-Parameter oder MQTT Publish
   - MQTT LED-Steuerung fÃ¼r Channel-Buttons und Master-Buttons (nur bei Aktionstyp `MQTT Publish`)
   - Mapping-Editor: `Test Publish` und `Test LED`
+- **Home Assistant**: Entitäten per Master-Button schalten, Lampen per Main-Fader dimmen, mit Entitäten-Suche im Editor
 - **Master-Button-Aktionen**: F1-F8 und andere Master-Buttons kÃ¶nnen konfiguriert werden fÃ¼r:
   - Windows-Programme starten (mit Argumenten)
     Optional: LED anlassen, solange das konfigurierte Programm lÃ¤uft
@@ -320,6 +322,8 @@ Mapping-Editor mit folgenden Aktionstypen:
 | **MQTT Publish** | MQTT Nachricht beim DrÃ¼cken/Loslassen senden | Topic, Payload Press/Release, QoS, Retain |
 | **MQTT GerÃ¤t auswÃ¤hlen** | Aktives MQTT-ZielgerÃ¤t wÃ¤hlen | DeviceId, CommandTopic |
 | **MQTT Transport** | Transport-Befehl an aktives ZielgerÃ¤t senden | Command, Payload-Override (optional), QoS, Retain |
+| **Home Assistant: Schalten** | An/Aus-Entität umschalten | Entity-ID |
+| **Home Assistant: Licht dimmen** | Lampe ein/aus, nach dem Einschalten regelt der Main-Fader vorübergehend die Helligkeit | Entity-ID |
 
 UnterstÃ¼tzte Modifier: `Ctrl`, `Alt`, `Shift`, `Win`. UnterstÃ¼tzte Sondertasten: `F1`-`F24`,
 `Enter`, `Escape`, `Tab`, `Space`, `Delete`, `Home`, `End`, `PageUp`, `PageDown`, Pfeiltasten,
@@ -348,6 +352,39 @@ In der `config.json` unter `masterButtonActions` (Key = MIDI Note-Nummer):
 
 Note-Nummern fÃ¼r Function-Buttons: F1=54, F2=55, ..., F8=61.
 Transport-Buttons: REW=91, FF=92, STOP=93, PLAY=94, REC=95.
+
+### Home Assistant
+
+Einrichtung:
+
+1. In Home Assistant unter Profil > Sicherheit einen langlebigen Zugriffstoken erstellen.
+2. Im X-Touch Panel oben auf `Home Assistant` klicken, URL und Token eintragen, `Testen`, `Speichern`.
+3. Master-Button im Panel anklicken, Aktionstyp wählen, Entität suchen und anklicken, `Speichern`.
+
+Aktionstypen:
+
+- **Home Assistant: Schalten**: Schaltet eine An/Aus-Entität um. Die Suche zeigt `light`, `switch`, `input_boolean`,
+  `fan`, `automation`, `group`, `humidifier`, `siren` und `remote`.
+- **Home Assistant: Licht dimmen (Main-Fader)**: Erster Druck schaltet die Lampe ein und übergibt ihr den Main-Fader.
+  Ein weiterer Druck schaltet sie aus, auch nach Ende des Dimm-Modus.
+  Die Suche zeigt nur dimmbare Lampen.
+  - Die Button-LED blinkt, der Fader fährt auf die aktuelle Helligkeit. Ganz unten schaltet die Lampe aus.
+  - Nach 2 Sekunden ohne Änderung fährt der Fader zurück und regelt wieder die Lautstärke.
+  - Solange der Fader berührt wird, bleibt der Modus aktiv. So springt die Lautstärke nicht.
+
+Die Button-LED zeigt den Zustand der Entität. Änderungen von außen erscheinen nach spätestens etwa 5 Sekunden.
+`ledFeedback` gilt für diese Aktionstypen nicht.
+
+```json
+"homeAssistant": {
+  "url": "http://homeassistant.local:8123",
+  "accessToken": "<token>"
+},
+"masterButtonActions": {
+  "54": { "actionType": "HomeAssistantToggle", "homeAssistantEntityId": "switch.kaffeemaschine" },
+  "55": { "actionType": "HomeAssistantDim", "homeAssistantEntityId": "light.wohnzimmer" }
+}
+```
 
 ### MQTT Device Select + Transport (ohne Home Assistant)
 

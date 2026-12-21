@@ -50,6 +50,13 @@ public class FaderControl : HardwareControlBase
         return DbTable[^1];
     }
 
+    /// <summary>Linear fader travel, used when the fader controls something other than a dB value.</summary>
+    public static int PositionToPercent(int position) =>
+        (int)Math.Round((Math.Clamp(position, MinPosition, MaxPosition) - MinPosition) * 100.0 / (MaxPosition - MinPosition));
+
+    public static int PercentToPosition(int percent) =>
+        MinPosition + (int)Math.Round(Math.Clamp(percent, 0, 100) * (MaxPosition - MinPosition) / 100.0);
+
     public static int DbToPosition(double db)
     {
         if (db <= DbTable[0]) return PosTable[0];
